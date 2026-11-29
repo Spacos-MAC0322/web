@@ -14,6 +14,7 @@ import {
   shortTime,
   stopTimeError,
   toItineraryInput,
+  transitDeparture,
   unnamedPlaceIds,
 } from './itineraryDraft';
 
@@ -421,6 +422,23 @@ describe('verificação de fechamento', () => {
     expect(shortTime('14:00:00')).toBe('14:00');
     expect(shortTime('09:30')).toBe('09:30');
     expect(shortTime(null)).toBe('');
+  });
+});
+
+describe('transitDeparture', () => {
+  it('parte da saída da parada anterior, ou da chegada sem saída', () => {
+    expect(transitDeparture('2026-11-30', { startTime: '10:00', endTime: '11:30' })).toBe(
+      '2026-11-30T11:30',
+    );
+    expect(transitDeparture('2026-11-30', { startTime: '10:00:00', endTime: '' })).toBe(
+      '2026-11-30T10:00',
+    );
+  });
+
+  it('sem data ou sem horário, deixa o backend usar o horário atual', () => {
+    expect(transitDeparture('', { startTime: '10:00' })).toBeNull();
+    expect(transitDeparture('2026-11-30', { startTime: '', endTime: '' })).toBeNull();
+    expect(transitDeparture('2026-11-30', null)).toBeNull();
   });
 });
 

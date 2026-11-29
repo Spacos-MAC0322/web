@@ -246,6 +246,14 @@ export function scheduleConflicts(stops) {
   return conflicts;
 }
 
+// Horário de partida do trecho que sai de `stop` (issue #94), para GET /transit: a data do
+// roteiro com a saída da parada, ou a chegada se não houver saída. Sem data ou sem
+// horário, null (o backend usa o horário atual).
+export function transitDeparture(date, stop) {
+  const time = stop?.endTime || stop?.startTime;
+  return date && time ? `${date}T${shortTime(time)}` : null;
+}
+
 // O que o aviso de fechamento (POST /validate) leva em conta: a data e a chegada de cada
 // local. Mudou essa chave, os horários de funcionamento precisam ser conferidos de novo.
 export function closureCheckKey(state) {

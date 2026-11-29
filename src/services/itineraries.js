@@ -130,6 +130,31 @@ export async function fetchWeather(date, { signal } = {}) {
   };
 }
 
+function toBusLine(line) {
+  return {
+    code: line.code,
+    headsign: line.headsign || null,
+    routeId: line.route_id ?? null,
+  };
+}
+
+// Trecho de transporte público entre duas paradas (user story #14): linhas de ônibus com
+// conexão direta e tempo estimado, em minutos, incluindo caminhada e espera. Sem linha
+// direta (ou sem a rede da SPTrans no backend), `lines` vem vazio e o tempo é a pé.
+// from/to: [latitude, longitude]. departureAt: "YYYY-MM-DDTHH:MM", horário de São Paulo;
+// sem ele, o backend usa o horário atual.
+export async function fetchTransitLeg({ from, to, departureAt = null }, { signal } = {}) {
+  const params = { from_lat: from[0], from_lng: from[1], to_lat: to[0], to_lng: to[1] };
+  if (departureAt) params.departure_at = departureAt;
+  const { data } = await api.get('/api/itineraries/transit', { params, signal });
+  const lines = Array.isArray(data?.suggested_lines) ? data.suggested_lines.map(toBusLine) : [];
+  const duration = data?.estimated_duration_min;
+  return {
+    lines,
+    durationMinutes: Number.isInteger(duration) && duration >= 0 ? duration : null,
+  };
+}
+
 // Confere os horários sem salvar. Exige data; devolve os avisos na mesma ordem das paradas.
 export async function validateItinerary({ date, stops }, { signal } = {}) {
   const { data } = await api.post(

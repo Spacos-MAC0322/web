@@ -5,6 +5,7 @@ import {
   createItinerary,
   deleteItinerary,
   fetchItinerary,
+  fetchTransitLeg,
   fetchWeather,
   listItineraries,
   replaceItinerary,
@@ -279,6 +280,64 @@ describe('services/itineraries', () => {
     await expect(fetchWeather('2027-03-01')).resolves.toEqual({
       forecast: null,
       warning: 'Data fora da janela de previsão do tempo.',
+    });
+  });
+
+  it('fetchTransitLeg envia as coordenadas e o horário de partida e normaliza as linhas', async () => {
+    const get = vi.spyOn(api, 'get').mockResolvedValue({
+      data: {
+        from_place_id: 'origin',
+        to_place_id: 'destination',
+        suggested_lines: [
+          { route_id: '875A-10', code: '875A-10', headsign: 'Metrô Butantã', direction_id: '0' },
+          { route_id: '6500-10', code: '6500-10', headsign: '', direction_id: null },
+        ],
+        estimated_duration_min: 28,
+      },
+    });
+    const { signal } = new AbortController();
+
+    const leg = await fetchTransitLeg(
+      { from: [-23.5505, -46.6333], to: [-23.5614, -46.6559], departureAt: '2026-11-30T15:00' },
+      { signal },
+    );
+
+    expect(leg).toEqual({
+      lines: [
+        { code: '875A-10', headsign: 'Metrô Butantã', routeId: '875A-10' },
+        { code: '6500-10', headsign: null, routeId: '6500-10' },
+      ],
+      durationMinutes: 28,
+    });
+    expect(get).toHaveBeenCalledWith('/api/itineraries/transit', {
+      params: {
+        from_lat: -23.5505,
+        from_lng: -46.6333,
+        to_lat: -23.5614,
+        to_lng: -46.6559,
+        departure_at: '2026-11-30T15:00',
+      },
+      signal,
+    });
+  });
+
+  it('fetchTransitLeg não envia departure_at sem horário e aceita trecho só a pé', async () => {
+    const get = vi.spyOn(api, 'get').mockResolvedValue({
+      data: { suggested_lines: [], estimated_duration_min: 43 },
+    });
+
+    await expect(fetchTransitLeg({ from: [1, 2], to: [3, 4] })).resolves.toEqual({
+      lines: [],
+      durationMinutes: 43,
+    });
+    expect(get.mock.calls[0][1].params).toEqual({ from_lat: 1, from_lng: 2, to_lat: 3, to_lng: 4 });
+  });
+
+  it('fetchTransitLeg tolera resposta sem linhas ou sem duração válida', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { estimated_duration_min: -1 } });
+    await expect(fetchTransitLeg({ from: [1, 2], to: [3, 4] })).resolves.toEqual({
+      lines: [],
+      durationMinutes: null,
     });
   });
 
