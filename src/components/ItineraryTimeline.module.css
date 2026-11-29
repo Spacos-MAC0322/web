@@ -30,6 +30,11 @@
   }
 }
 
+/* Trecho de transporte que chega à parada: ocupa a linha inteira, acima do resto. */
+.transit {
+  grid-column: 1 / -1;
+}
+
 /* A parada sendo arrastada fica por cima das outras e destacada. */
 .dragging {
   z-index: 1;

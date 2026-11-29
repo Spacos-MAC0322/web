@@ -1,8 +1,16 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearTransitCache } from '../hooks/useTransitLeg';
+import { fetchTransitLeg } from '../services/itineraries';
 import ItineraryTimeline from './ItineraryTimeline';
+
+vi.mock('../services/itineraries', () => ({ fetchTransitLeg: vi.fn() }));
+
+beforeEach(() => {
+  clearTransitCache();
+});
 
 function stop(key, placeId, fields = {}) {
   return {
@@ -157,6 +165,33 @@ describe('ItineraryTimeline', () => {
     const second = screen.getByRole('listitem', { name: 'Parada 2: Teatro Oficina' });
     expect(within(second).getByText(/Fechado nesse horário/)).toBeInTheDocument();
     expect(within(second).getByText(/Começa antes de você sair da parada 1/)).toBeInTheDocument();
+  });
+
+  it('mostra o trecho de transporte a partir da 2ª parada, com o horário de partida', async () => {
+    fetchTransitLeg.mockResolvedValue({ lines: [], durationMinutes: 12 });
+    const places = {
+      museu: { ...PLACES.museu, position: [-23.58, -46.66] },
+      teatro: { ...PLACES.teatro, position: [-23.55, -46.64] },
+    };
+    renderTimeline({
+      places,
+      date: '2026-11-30',
+      stops: [stop('k1', 'museu', { startTime: '10:00', endTime: '11:30' }), stop('k2', 'teatro')],
+    });
+    const [first, second] = screen.getAllByRole('listitem');
+    expect(within(first).queryByRole('button', { name: /Como chegar/ })).not.toBeInTheDocument();
+
+    await userEvent.click(within(second).getByRole('button', { name: /Como chegar da parada 1/ }));
+    expect(fetchTransitLeg).toHaveBeenCalledWith(
+      { from: [-23.58, -46.66], to: [-23.55, -46.64], departureAt: '2026-11-30T11:30' },
+      expect.anything(),
+    );
+    expect(await within(second).findByText(/A pé: ~12 min/)).toBeInTheDocument();
+  });
+
+  it('não mostra o trecho quando falta a posição de um dos locais', () => {
+    renderTimeline();
+    expect(screen.queryByRole('button', { name: /Como chegar/ })).not.toBeInTheDocument();
   });
 
   it('desativa tudo enquanto o roteiro é salvo', () => {
