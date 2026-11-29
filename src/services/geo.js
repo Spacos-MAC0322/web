@@ -24,6 +24,19 @@ export function distanceKm([lat1, lng1], [lat2, lng2]) {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(Math.min(1, a)));
 }
 
+// [latitude, longitude] com dois números finitos, ou null.
+export function toPosition(value) {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const [lat, lng] = value;
+  return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null;
+}
+
+// GeoJSON Point da API ([longitude, latitude]) → posição do Leaflet ([latitude, longitude]).
+export function positionFromLocation(location) {
+  const [lng, lat] = Array.isArray(location?.coordinates) ? location.coordinates : [];
+  return toPosition([lat, lng]);
+}
+
 export function isInsideMapBounds([lat, lng]) {
   const [[south, west], [north, east]] = MAX_BOUNDS;
   return lat >= south && lat <= north && lng >= west && lng <= east;

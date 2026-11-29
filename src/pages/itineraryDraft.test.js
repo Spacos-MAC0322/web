@@ -17,7 +17,7 @@ import {
   unnamedPlaceIds,
 } from './itineraryDraft';
 
-const MUSEU = { id: 'museu', name: 'Museu Afro Brasil', category: 'Museu' };
+const MUSEU = { id: 'museu', name: 'Museu Afro Brasil', category: 'Museu', position: [-23.58, -46.66] };
 const TEATRO = { id: 'teatro', name: 'Teatro Oficina', category: 'Teatro' };
 const CLOSED = 'O local estará fechado no horário planejado.';
 
@@ -46,7 +46,12 @@ describe('draftReducer', () => {
       eventId: null,
       conflictWarning: null,
     });
-    expect(state.places.museu).toEqual({ name: 'Museu Afro Brasil', category: 'Museu', missing: false });
+    expect(state.places.museu).toEqual({
+      name: 'Museu Afro Brasil',
+      category: 'Museu',
+      position: [-23.58, -46.66],
+      missing: false,
+    });
   });
 
   it(`não passa de ${MAX_STOPS} paradas nem aceita local sem id`, () => {
@@ -178,11 +183,12 @@ describe('draftReducer', () => {
   it('registra locais buscados depois, inclusive os indisponíveis', () => {
     const state = apply({
       type: DraftAction.SET_PLACES,
-      places: { museu: MUSEU, sumiu: { missing: true } },
+      places: { museu: MUSEU, sumiu: { missing: true }, torto: { name: 'X', position: [NaN, 1] } },
     });
     expect(state.places).toEqual({
-      museu: { name: 'Museu Afro Brasil', category: 'Museu', missing: false },
-      sumiu: { name: null, category: null, missing: true },
+      museu: { name: 'Museu Afro Brasil', category: 'Museu', position: [-23.58, -46.66], missing: false },
+      sumiu: { name: null, category: null, position: null, missing: true },
+      torto: { name: 'X', category: null, position: null, missing: false },
     });
   });
 

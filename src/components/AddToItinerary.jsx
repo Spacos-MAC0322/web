@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import useApiRequest, { RequestStatus } from '../hooks/useApiRequest';
 import { useAuth } from '../hooks/useAuth';
 import { itineraryPath, NEW_ITINERARY_PATH, stopCountText } from '../pages/itineraryFormat';
+import { positionFromLocation } from '../services/geo';
 import { addPlaceToItinerary, listItineraries } from '../services/itineraries';
 import RequestError from './RequestError';
 import styles from './AddToItinerary.module.css';
@@ -100,10 +101,11 @@ export default function AddToItinerary({ place }) {
 
   const startNew = () => {
     const category = place.primary_category ?? place.categories?.[0] ?? null;
+    const position = positionFromLocation(place.location);
     navigate(NEW_ITINERARY_PATH, {
       state: {
         itinerary: { title: '', date: null, stops: [{ placeId: place.id }] },
-        places: { [place.id]: { name: place.name, category } },
+        places: { [place.id]: { name: place.name, category, position } },
       },
     });
   };

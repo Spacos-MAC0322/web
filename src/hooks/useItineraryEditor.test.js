@@ -58,7 +58,12 @@ beforeEach(() => {
   validateItinerary.mockResolvedValue([]);
   fetchPlaceDetail.mockImplementation(async (id) =>
     id === 'museu'
-      ? { id, name: 'Museu Afro Brasil', primary_category: 'Museu' }
+      ? {
+          id,
+          name: 'Museu Afro Brasil',
+          primary_category: 'Museu',
+          location: { type: 'Point', coordinates: [-46.66, -23.58] },
+        }
       : { id, name: 'Teatro Oficina', categories: ['Teatro'] },
   );
 });
@@ -161,7 +166,13 @@ describe('useItineraryEditor: roteiro salvo', () => {
     expect(draft.title).toBe('Sábado');
     expect(draft.stops.map((item) => item.placeId)).toEqual(['museu', 'teatro']);
     expect(draft.stops[0]).toMatchObject({ startTime: '12:00', conflictWarning: CLOSED });
-    expect(draft.places.museu).toEqual({ name: 'Museu Afro Brasil', category: 'Museu', missing: false });
+    expect(draft.places.museu).toEqual({
+      name: 'Museu Afro Brasil',
+      category: 'Museu',
+      position: [-23.58, -46.66],
+      missing: false,
+    });
+    expect(draft.places.teatro.position).toBeNull();
     expect(draft.places.teatro.category).toBe('Teatro');
     expect(result.current.isDirty).toBe(false);
     expect(result.current.isNew).toBe(false);
@@ -176,8 +187,18 @@ describe('useItineraryEditor: roteiro salvo', () => {
     const { result } = renderHook(() => useItineraryEditor('abc'));
 
     await waitFor(() => expect(result.current.status).toBe(EditorStatus.READY));
-    expect(result.current.draft.places.museu).toEqual({ name: null, category: null, missing: true });
-    expect(result.current.draft.places.teatro).toEqual({ name: null, category: null, missing: false });
+    expect(result.current.draft.places.museu).toEqual({
+      name: null,
+      category: null,
+      position: null,
+      missing: true,
+    });
+    expect(result.current.draft.places.teatro).toEqual({
+      name: null,
+      category: null,
+      position: null,
+      missing: false,
+    });
   });
 
   it('informa roteiro inexistente', async () => {

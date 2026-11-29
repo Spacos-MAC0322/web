@@ -4,6 +4,7 @@
 // zona e preço (user story #6). O backend já devolve apenas lugares publicados e com
 // coordenadas válidas.
 import api from './api';
+import { positionFromLocation } from './geo';
 import { EMPTY_FILTERS, filterParams } from './searchFilters';
 
 // Ids vêm do backend no formato "provedor:tipo:id" e precisam ser codificados na URL.
@@ -39,15 +40,15 @@ export function toBoundsParams(bounds) {
   return isEmpty || isTooWide ? null : params;
 }
 
-// GeoJSON guarda [longitude, latitude]; o Leaflet usa [latitude, longitude].
+// Pinos sem coordenadas válidas ficam de fora do mapa.
 function toPin(place) {
-  const [lng, lat] = place.location?.coordinates ?? [];
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const position = positionFromLocation(place.location);
+  if (!position) return null;
   return {
     id: place.id,
     name: place.name,
     category: place.primary_category ?? null,
-    position: [lat, lng],
+    position,
     neighborhood: place.neighborhood ?? null,
     summary: place.short_description ?? null,
     badges: place.badges ?? {},
