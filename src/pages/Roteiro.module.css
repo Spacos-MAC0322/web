@@ -173,3 +173,18 @@
 .loading {
   font-size: 18px;
 }
+
+/* Mapa do roteiro (#89): largura total, acima da lista de paradas. */
+.mapSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.map {
+  height: 320px;
+
+  @media (max-width: 600px) {
+    height: 260px;
+  }
+}

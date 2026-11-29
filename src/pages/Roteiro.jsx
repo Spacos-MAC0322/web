@@ -4,6 +4,7 @@
 import { useEffect, useId } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ItineraryPlacePicker from '../components/ItineraryPlacePicker';
+import PlacesMap from '../components/Map';
 import ItineraryTimeline from '../components/ItineraryTimeline';
 import RequestError from '../components/RequestError';
 import WeatherBadge from '../components/WeatherBadge';
@@ -49,6 +50,42 @@ function useWarnBeforeUnload(active) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [active]);
+}
+
+// Mapa com as paradas numeradas na ordem da visita e ligadas por uma linha (#89). Só as
+// paradas com localização aparecem; a numeração é a mesma da lista.
+function ItineraryMapSection({ draft }) {
+  const stops = draft.stops
+    .map((stop, index) => {
+      const place = draft.places[stop.placeId];
+      return {
+        key: stop.key,
+        number: index + 1,
+        placeId: stop.placeId,
+        name: place?.name ?? 'Local sem nome',
+        position: place?.position ?? null,
+        startTime: stop.startTime,
+      };
+    })
+    .filter((stop) => stop.position);
+  if (stops.length === 0) return null;
+  const hidden = draft.stops.length - stops.length;
+  return (
+    <section className={styles.mapSection} aria-labelledby="roteiro-mapa-titulo">
+      <h2 id="roteiro-mapa-titulo" className={styles.sectionTitle}>
+        Mapa do roteiro
+      </h2>
+      <div className={styles.map}>
+        <PlacesMap itineraryStops={stops} label="Mapa interativo das paradas" />
+      </div>
+      <p className={styles.hint}>
+        A linha tracejada liga as paradas na ordem da visita, em linha reta; não é o trajeto
+        pelas ruas.
+        {hidden > 0 &&
+          ` ${hidden === 1 ? '1 parada sem localização não aparece' : `${hidden} paradas sem localização não aparecem`} no mapa.`}
+      </p>
+    </section>
+  );
 }
 
 // Situação da conferência dos horários de funcionamento (#88), abaixo das paradas.
@@ -172,6 +209,8 @@ function ItineraryEditor({ id, initial }) {
       </section>
 
       <WeatherBadge date={draft.date} />
+
+      <ItineraryMapSection draft={draft} />
 
       <section className={styles.stops} aria-labelledby={`${titleId}-paradas`}>
         <div className={styles.sectionHeader}>
