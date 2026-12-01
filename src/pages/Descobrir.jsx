@@ -23,7 +23,7 @@ function PlaceSearch() {
     <SearchBar
       className={styles.search}
       label="Buscar espaços culturais por nome, bairro ou região"
-      placeholder="Busque por lugar, bairro ou região"
+      placeholder="Nome do espaço cultural (ex.: MASP, CCSP)"
       autoComplete="off"
       maxLength={100}
       value={query}
