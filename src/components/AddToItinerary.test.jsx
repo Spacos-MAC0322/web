@@ -12,7 +12,12 @@ vi.mock('../services/itineraries', () => ({
   listItineraries: vi.fn(),
 }));
 
-const PLACE = { id: 'museu', name: 'Museu Afro Brasil', primary_category: 'Museu' };
+const PLACE = {
+  id: 'museu',
+  name: 'Museu Afro Brasil',
+  primary_category: 'Museu',
+  location: { type: 'Point', coordinates: [-46.66, -23.58] },
+};
 const LOGGED_IN = { user: { id: 'u1' }, status: AuthStatus.AUTHENTICATED, isAuthenticated: true };
 const ANONYMOUS = { user: null, status: AuthStatus.ANONYMOUS, isAuthenticated: false };
 const ITINERARIES = [
@@ -112,7 +117,7 @@ describe('AddToItinerary', () => {
     expect(screen.getByText('Destino /rotas/novo')).toBeInTheDocument();
     expect(JSON.parse(screen.getByTestId('state').textContent)).toEqual({
       itinerary: { title: '', date: null, stops: [{ placeId: 'museu' }] },
-      places: { museu: { name: 'Museu Afro Brasil', category: 'Museu' } },
+      places: { museu: { name: 'Museu Afro Brasil', category: 'Museu', position: [-23.58, -46.66] } },
     });
   });
 

@@ -3,6 +3,8 @@
 // Mover, remover, mudar horários e montar o envio ficam aqui para serem testados sem
 // renderizar nada. O componente usa com useReducer(draftReducer, undefined, createDraft).
 
+import { toPosition } from '../services/geo';
+
 // Mesmos limites do backend (app/schemas/itinerary.py).
 export const MAX_STOPS = 50;
 export const MAX_TITLE_LENGTH = 120;
@@ -22,17 +24,20 @@ export const DraftAction = Object.freeze({
 
 const TIME_FIELDS = new Set(['startTime', 'endTime']);
 
-// `places` guarda nome e categoria por id: a API de roteiros devolve só o place_id.
+// `places` guarda nome, categoria e posição por id: a API de roteiros devolve só o
+// place_id, e o trajeto entre paradas (#94) é calculado por coordenadas.
 // `nextKey` gera a chave de cada parada no próprio estado, para o reducer seguir puro;
 // a chave identifica a parada no React e no arrastar, mesmo com o local repetido.
 export function createDraft() {
   return { title: '', date: '', stops: [], places: {}, nextKey: 1 };
 }
 
+// position: [latitude, longitude] ou null, quando o local não tem coordenadas conhecidas.
 function placeInfo(place) {
   return {
     name: place?.name ?? null,
     category: place?.category ?? null,
+    position: toPosition(place?.position),
     missing: place?.missing === true,
   };
 }
@@ -239,6 +244,14 @@ export function scheduleConflicts(stops) {
     }
   });
   return conflicts;
+}
+
+// Horário de partida do trecho que sai de `stop` (issue #94), para GET /transit: a data do
+// roteiro com a saída da parada, ou a chegada se não houver saída. Sem data ou sem
+// horário, null (o backend usa o horário atual).
+export function transitDeparture(date, stop) {
+  const time = stop?.endTime || stop?.startTime;
+  return date && time ? `${date}T${shortTime(time)}` : null;
 }
 
 // O que o aviso de fechamento (POST /validate) leva em conta: a data e a chegada de cada

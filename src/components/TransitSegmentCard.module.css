@@ -1,0 +1,80 @@
+/* src/components/TransitSegmentCard.module.css */
+.segment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-green);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--accent-bg);
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--color-mustard);
+  outline-offset: 2px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--social-bg);
+}
+
+.duration {
+  font-size: 15px;
+}
+
+.lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  padding: 4px 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 14px;
+}
+
+.headsign {
+  color: var(--color-graphite);
+}
+
+.note,
+.same {
+  color: var(--color-graphite);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.same {
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border);
+}

@@ -18,6 +18,7 @@ import {
 } from '../pages/itineraryDraft';
 import useConflictCheck from './useConflictCheck';
 import { ApiError } from '../services/api';
+import { positionFromLocation } from '../services/geo';
 import {
   createItinerary,
   deleteItinerary,
@@ -60,7 +61,8 @@ async function fetchPlaceNames(placeIds, signal) {
       if (result.status === 'fulfilled') {
         const place = result.value;
         const category = place?.primary_category ?? place?.categories?.[0] ?? null;
-        return [placeIds[index], { name: place?.name ?? null, category }];
+        const position = positionFromLocation(place?.location);
+        return [placeIds[index], { name: place?.name ?? null, category, position }];
       }
       const missing = result.reason instanceof ApiError && result.reason.status === 404;
       return [placeIds[index], { missing }];

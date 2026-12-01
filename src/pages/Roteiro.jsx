@@ -185,6 +185,7 @@ function ItineraryEditor({ id, initial }) {
         <ItineraryTimeline
           stops={draft.stops}
           places={draft.places}
+          date={draft.date}
           disabled={busy}
           onMove={editor.moveStop}
           onRemove={editor.removeStop}

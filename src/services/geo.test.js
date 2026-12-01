@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { distanceKm, formatDistance, formatRadius, isInsideMapBounds } from './geo';
+import {
+  distanceKm,
+  formatDistance,
+  formatRadius,
+  isInsideMapBounds,
+  positionFromLocation,
+  toPosition,
+} from './geo';
 
 const SE = [-23.5503, -46.6339];
 const MASP = [-23.5614, -46.6559];
@@ -31,5 +38,30 @@ describe('formatRadius', () => {
   it('formata o raio do controle em km', () => {
     expect(formatRadius(0.5)).toBe('0,5 km');
     expect(formatRadius(2)).toBe('2 km');
+  });
+});
+
+describe('toPosition', () => {
+  it('aceita só [latitude, longitude] com dois números finitos', () => {
+    expect(toPosition([-23.55, -46.63])).toEqual([-23.55, -46.63]);
+    expect(toPosition([-23.55])).toBeNull();
+    expect(toPosition([-23.55, -46.63, 0])).toBeNull();
+    expect(toPosition([NaN, -46.63])).toBeNull();
+    expect(toPosition(['-23.55', -46.63])).toBeNull();
+    expect(toPosition(null)).toBeNull();
+  });
+});
+
+describe('positionFromLocation', () => {
+  it('troca a ordem do GeoJSON ([lng, lat]) para a do Leaflet ([lat, lng])', () => {
+    expect(positionFromLocation({ type: 'Point', coordinates: [-46.63, -23.55] })).toEqual([
+      -23.55, -46.63,
+    ]);
+  });
+
+  it('devolve null sem coordenadas válidas', () => {
+    expect(positionFromLocation(null)).toBeNull();
+    expect(positionFromLocation({ type: 'Point', coordinates: null })).toBeNull();
+    expect(positionFromLocation({ type: 'Point', coordinates: [Infinity, -23.55] })).toBeNull();
   });
 });

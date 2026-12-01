@@ -11,6 +11,7 @@ describe('services/favorites', () => {
           name: 'Casa de Cultura do Butantã',
           primary_category: 'Casa de Cultura',
           badges: { is_free: true },
+          location: { type: 'Point', coordinates: [-46.73, -23.57] },
         },
         { id: 'b', name: 'Museu B' },
       ],
@@ -25,6 +26,7 @@ describe('services/favorites', () => {
         neighborhood: null,
         summary: null,
         badges: { is_free: true },
+        position: [-23.57, -46.73],
       },
       {
         id: 'b',
@@ -33,6 +35,7 @@ describe('services/favorites', () => {
         neighborhood: null,
         summary: null,
         badges: {},
+        position: null,
       },
     ]);
     expect(get).toHaveBeenCalledWith('/api/users/me/favorites', { signal });
@@ -61,6 +64,7 @@ describe('services/favorites', () => {
       neighborhood: null,
       summary: null,
       badges: { hidden_gem: true },
+      position: null,
     });
     expect(post).toHaveBeenCalledWith(
       '/api/users/me/favorites/mapas_saas%3Aspace%3A31',

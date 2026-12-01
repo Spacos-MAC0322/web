@@ -2,6 +2,7 @@
 // Acesso aos favoritos do usuário logado: GET /api/users/me/favorites,
 // POST /api/users/me/favorites/{place_id} e DELETE /api/users/me/favorites/{place_id}.
 import api from './api';
+import { positionFromLocation } from './geo';
 
 function toFavoritePlace(place) {
   return {
@@ -11,6 +12,8 @@ function toFavoritePlace(place) {
     neighborhood: place.neighborhood ?? null,
     summary: place.short_description ?? null,
     badges: place.badges ?? {},
+    // Usada para calcular o trajeto quando o favorito vira parada de roteiro (#94).
+    position: positionFromLocation(place.location),
   };
 }
 

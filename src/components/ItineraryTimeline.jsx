@@ -18,9 +18,15 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Link } from 'react-router-dom';
-import { dragMove, scheduleConflicts, stopTimeError } from '../pages/itineraryDraft';
+import {
+  dragMove,
+  scheduleConflicts,
+  stopTimeError,
+  transitDeparture,
+} from '../pages/itineraryDraft';
 import { placePath } from '../services/places';
 import ConflictBadge from './ConflictBadge';
+import TransitSegmentCard from './TransitSegmentCard';
 import styles from './ItineraryTimeline.module.css';
 
 const UNKNOWN_NAME = 'Local sem nome';
@@ -82,6 +88,7 @@ function StopItem({
   total,
   place,
   scheduleConflict,
+  transit,
   disabled,
   onMove,
   onRemove,
@@ -107,6 +114,13 @@ function StopItem({
       className={`${styles.stop} ${isDragging ? styles.dragging : ''}`.trim()}
       aria-label={`Parada ${number}: ${name}`}
     >
+      {/* O trecho que chega a esta parada: um <ol> só aceita <li>, então ele não pode
+          ficar solto entre duas paradas. Ao arrastar, acompanha a parada e recalcula. */}
+      {transit && (
+        <div className={styles.transit}>
+          <TransitSegmentCard {...transit} />
+        </div>
+      )}
       <button
         type="button"
         ref={setActivatorNodeRef}
@@ -198,9 +212,11 @@ function StopItem({
 }
 
 // stops: paradas do rascunho (pages/itineraryDraft.js); places: nome e categoria por id.
+// date: data do roteiro, usada no horário de partida de cada trecho de transporte.
 export default function ItineraryTimeline({
   stops,
   places = {},
+  date = '',
   disabled = false,
   onMove,
   onRemove,
@@ -246,6 +262,16 @@ export default function ItineraryTimeline({
               total={stops.length}
               place={places[stop.placeId]}
               scheduleConflict={conflicts[stop.key] ?? null}
+              transit={
+                index > 0
+                  ? {
+                      from: places[stops[index - 1].placeId]?.position ?? null,
+                      to: places[stop.placeId]?.position ?? null,
+                      previousNumber: index,
+                      departureAt: transitDeparture(date, stops[index - 1]),
+                    }
+                  : null
+              }
               disabled={disabled}
               onMove={onMove}
               onRemove={onRemove}
