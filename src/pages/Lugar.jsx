@@ -11,6 +11,7 @@ import FavoriteButton from '../components/FavoriteButton';
 import PlaceFacts from '../components/PlaceFacts';
 import PlaceHero from '../components/PlaceHero';
 import PlaceTag from '../components/PlaceTag';
+import VisitedButton from '../components/VisitedButton';
 import RequestError from '../components/RequestError';
 import useApiRequest, { RequestStatus } from '../hooks/useApiRequest';
 import { fetchPlaceDetail } from '../services/places';
@@ -114,6 +115,7 @@ function PlaceDetail({ place }) {
         </nav>
         <div className={styles.toolbarActions}>
           <AddToItinerary place={place} />
+          <VisitedButton placeId={place.id} placeName={place.name} variant="pill" />
           <FavoriteButton placeId={place.id} placeName={place.name} variant="pill" />
         </div>
       </div>

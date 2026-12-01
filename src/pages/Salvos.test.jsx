@@ -73,7 +73,7 @@ describe('página Salvos (Meus Favoritos)', () => {
       auth: { user: null, status: AuthStatus.ANONYMOUS, isAuthenticated: false },
     });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Meus Favoritos' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Salvos' })).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 2, name: 'Entre para ver seus espaços salvos' }),
     ).toBeInTheDocument();

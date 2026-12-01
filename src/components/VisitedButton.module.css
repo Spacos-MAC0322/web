@@ -1,0 +1,29 @@
+/* src/components/VisitedButton.module.css
+   Mesma forma do FavoriteButton (reaproveitada com `composes`); marcado, fica verde, para
+   não se confundir com a estrela mostarda do favorito. */
+.iconButton {
+  composes: button iconButton from './FavoriteButton.module.css';
+}
+
+.pill {
+  composes: button pill from './FavoriteButton.module.css';
+}
+
+.icon {
+  composes: icon from './FavoriteButton.module.css';
+}
+
+.label {
+  composes: label from './FavoriteButton.module.css';
+}
+
+.active,
+.active:hover:not(:disabled) {
+  border-color: var(--color-green);
+  background: var(--color-green);
+  color: var(--color-cream);
+}
+
+.active:hover:not(:disabled) {
+  background: var(--color-green-hover);
+}
