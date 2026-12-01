@@ -218,6 +218,16 @@ describe('fetchDiscoverPlaces', () => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: null });
     await expect(fetchDiscoverPlaces()).resolves.toEqual([]);
   });
+
+  it('pede para ocultar os visitados com hideVisited', async () => {
+    const get = vi.spyOn(api, 'get').mockResolvedValue({ data: [] });
+    const { signal } = new AbortController();
+    await fetchDiscoverPlaces({ signal, hideVisited: true });
+    expect(get).toHaveBeenCalledWith('/api/search/discover', {
+      params: { hide_visited: true },
+      signal,
+    });
+  });
 });
 
 describe('fetchNearbyPlaces', () => {

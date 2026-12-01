@@ -15,6 +15,7 @@ const FULL = {
   regions: ['Sul', 'Leste'],
   free: true,
   maxPrice: 40,
+  hideVisited: true,
 };
 
 describe('filtros da busca', () => {
@@ -31,21 +32,22 @@ describe('filtros da busca', () => {
       regions: ['Sul', 'Leste'],
       is_free: true,
       max_price: 40,
+      hide_visited: true,
     });
-    expect(activeFilterCount(FULL)).toBe(7);
+    expect(activeFilterCount(FULL)).toBe(8);
   });
 
   it('vai e volta pelo endereço da página', () => {
     const url = filtersToUrl(FULL);
     expect(url.toString()).toBe(
-      'q=casa+de+cultura&categoria=arte&categoria=musica&zona=sul&zona=leste&gratis=1&ate=40',
+      'q=casa+de+cultura&categoria=arte&categoria=musica&zona=sul&zona=leste&gratis=1&ate=40&ineditos=1',
     );
     expect(filtersFromUrl(url)).toEqual(FULL);
   });
 
   it('ignora valores desconhecidos ou repetidos no endereço', () => {
     const url = new URLSearchParams(
-      'categoria=arte&categoria=arte&categoria=<script>&zona=Zona+Sul&zona=NORTE&gratis=sim&ate=55',
+      'categoria=arte&categoria=arte&categoria=<script>&zona=Zona+Sul&zona=NORTE&gratis=sim&ate=55&ineditos=sim',
     );
     expect(filtersFromUrl(url)).toEqual({
       q: '',
@@ -53,6 +55,7 @@ describe('filtros da busca', () => {
       regions: ['Norte'],
       free: false,
       maxPrice: null,
+      hideVisited: false,
     });
   });
 

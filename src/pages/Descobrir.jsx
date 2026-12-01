@@ -3,11 +3,12 @@
 // chamada para o mapa (página Explorar) e a seção "Fora do óbvio" (#53). A busca e as
 // pílulas abrem a Explorar com os filtros já aplicados (issue #62).
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import mapaDescobrir from '../assets/mapa-descobrir.jpg';
 import DiscoverSection, { DISCOVER_SECTION_ID } from '../components/DiscoverSection';
 import InterestPills from '../components/InterestPills';
 import SearchBar from '../components/SearchBar';
+import { useAuth } from '../hooks/useAuth';
 import { explorePath } from '../services/searchFilters';
 import styles from './Descobrir.module.css';
 
@@ -15,8 +16,9 @@ function prefersReducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
-// Envia para a Explorar, onde o mapa e a lista mostram o resultado.
-function PlaceSearch() {
+// Envia para a Explorar, onde o mapa e a lista mostram o resultado. Com "Ocultar locais
+// já visitados" ligado aqui, a Explorar abre com ele ligado também.
+function PlaceSearch({ hideVisited }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   return (
@@ -28,7 +30,7 @@ function PlaceSearch() {
       maxLength={100}
       value={query}
       onChange={setQuery}
-      onSubmit={(text) => navigate(explorePath({ q: text.trim() }))}
+      onSubmit={(text) => navigate(explorePath({ q: text.trim(), hideVisited }))}
       submitLabel="Buscar"
     />
   );
@@ -60,8 +62,28 @@ function MapSection() {
   );
 }
 
+// "Ocultar locais já visitados" (#57): fica no endereço (?ineditos=1), como na Explorar.
+function useHideVisitedParam() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const hideVisited = searchParams.get('ineditos') === '1';
+  const setHideVisited = (next) =>
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next) params.set('ineditos', '1');
+        else params.delete('ineditos');
+        return params;
+      },
+      { replace: true },
+    );
+  return [hideVisited, setHideVisited];
+}
+
 export default function Descobrir() {
   const discoverHeading = useRef(null);
+  const { isAuthenticated } = useAuth();
+  const [hideVisitedParam, setHideVisited] = useHideVisitedParam();
+  const hideVisited = isAuthenticated && hideVisitedParam;
 
   // Filtro rápido: rola até a seção e leva o foco ao título, para teclado e leitores de tela.
   const goToDiscover = (event) => {
@@ -78,11 +100,16 @@ export default function Descobrir() {
     <div className={styles.page}>
       <div className={styles.hero}>
         <h1 className={styles.title}>O que você quer descobrir na cidade hoje?</h1>
-        <PlaceSearch />
+        <PlaceSearch hideVisited={hideVisited} />
       </div>
       <InterestPills discoverHref={`#${DISCOVER_SECTION_ID}`} onDiscover={goToDiscover} />
       <MapSection />
-      <DiscoverSection headingRef={discoverHeading} />
+      <DiscoverSection
+        headingRef={discoverHeading}
+        hideVisited={hideVisited}
+        onHideVisitedChange={setHideVisited}
+        canHideVisited={isAuthenticated}
+      />
     </div>
   );
 }

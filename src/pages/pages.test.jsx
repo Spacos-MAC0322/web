@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Layout from '../components/Layout';
+import { AuthContext, AuthStatus } from '../hooks/useAuth';
 import { geocodeAddress } from '../services/geocoding';
 import {
   fetchDiscoverPlaces,
@@ -26,8 +27,12 @@ function CurrentSearch() {
   return <output data-testid="url">{useLocation().search}</output>;
 }
 
+// Visitante sem sessão: a Explorar usa useAuth para a chave "Ocultar visitados" (#57).
+const ANONYMOUS = { user: null, status: AuthStatus.ANONYMOUS, isAuthenticated: false };
+
 function renderAt(path) {
   return render(
+    <AuthContext value={ANONYMOUS}>
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/" element={<Layout />}>
@@ -36,7 +41,8 @@ function renderAt(path) {
         </Route>
       </Routes>
       <CurrentSearch />
-    </MemoryRouter>,
+    </MemoryRouter>
+    </AuthContext>,
   );
 }
 
@@ -132,6 +138,7 @@ describe('páginas com mapa', () => {
       regions: ['Sul'],
       free: true,
       maxPrice: null,
+      hideVisited: false,
     });
     expect(await screen.findByRole('checkbox', { name: /Arte e Cultura/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Entrada gratuita' })).toBeChecked();
@@ -160,6 +167,7 @@ describe('páginas com mapa', () => {
         regions: [],
         free: false,
         maxPrice: 40,
+        hideVisited: false,
       }),
     );
 

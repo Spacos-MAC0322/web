@@ -4,7 +4,8 @@
 // mapa já filtrado (/explorar?categoria=arte) e um link filtrado possa ser compartilhado.
 //
 // filters: { q: string, categories: string[], regions: string[], free: boolean,
-//            maxPrice: number | null }
+//            maxPrice: number | null, hideVisited: boolean }
+// hideVisited (user story #5): oculta os espaços que o usuário logado já visitou.
 
 export const ZONES = Object.freeze(['Centro', 'Norte', 'Sul', 'Leste', 'Oeste']);
 export const PRICE_OPTIONS = Object.freeze([20, 40, 60]);
@@ -15,6 +16,7 @@ export const EMPTY_FILTERS = Object.freeze({
   regions: Object.freeze([]),
   free: false,
   maxPrice: null,
+  hideVisited: false,
 });
 
 const GROUP_ID = /^[a-z][a-z-]{0,39}$/;
@@ -29,7 +31,8 @@ export function activeFilterCount(filters) {
     filters.categories.length +
     filters.regions.length +
     (filters.free ? 1 : 0) +
-    (filters.maxPrice !== null ? 1 : 0)
+    (filters.maxPrice !== null ? 1 : 0) +
+    (filters.hideVisited ? 1 : 0)
   );
 }
 
@@ -42,6 +45,8 @@ export function filterParams(filters = EMPTY_FILTERS) {
   if (filters.regions.length) params.regions = [...filters.regions];
   if (filters.free) params.is_free = true;
   if (filters.maxPrice !== null) params.max_price = filters.maxPrice;
+  // Sem login, o backend ignora o parâmetro.
+  if (filters.hideVisited) params.hide_visited = true;
   return params;
 }
 
@@ -58,6 +63,7 @@ export function filtersFromUrl(searchParams) {
     regions: unique(searchParams.getAll('zona').map(zoneFromUrl).filter(Boolean)),
     free: searchParams.get('gratis') === '1',
     maxPrice: PRICE_OPTIONS.includes(price) ? price : null,
+    hideVisited: searchParams.get('ineditos') === '1',
   };
 }
 
@@ -70,6 +76,7 @@ export function filtersToUrl(filters) {
   filters.regions.forEach((zone) => params.append('zona', zone.toLowerCase()));
   if (filters.free) params.set('gratis', '1');
   if (filters.maxPrice !== null) params.set('ate', String(filters.maxPrice));
+  if (filters.hideVisited) params.set('ineditos', '1');
   return params;
 }
 
