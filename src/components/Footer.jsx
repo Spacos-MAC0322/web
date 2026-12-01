@@ -11,103 +11,25 @@ export default function Footer() {
             Sobre nós
           </Link>
           <Link to="/login" className={styles.primaryLink}>
-            Sign in
+            Entrar
           </Link>
         </div>
 
         <div className={styles.rightColumn}>
           <div className={styles.socialRow}>
-            <span className={styles.socialLabel}>Redes:</span>
+            <span className={styles.socialLabel}>Código aberto:</span>
             <div className={styles.socialIcons}>
-              {/* Instagram */}
               <a
-                href="https://instagram.com"
+                href="https://github.com/Spacos-MAC0322"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className={styles.socialBtn}
-                aria-label="Instagram"
-              >
-                <svg viewBox="0 0 24 24" className={styles.iconSvg} aria-hidden="true">
-                  <rect
-                    x="3"
-                    y="3"
-                    width="18"
-                    height="18"
-                    rx="5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    fill="none"
-                  />
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="4"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    fill="none"
-                  />
-                  <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
-                </svg>
-              </a>
-
-              {/* Xuitter */}
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.socialBtn}
-                aria-label="X"
+                aria-label="Spaços no GitHub (abre em nova aba)"
               >
                 <svg viewBox="0 0 24 24" className={styles.iconSvg} aria-hidden="true">
                   <path
-                    d="M4 4L10.5 12.8L4 20H6.2L11.6 14.1L16 20H20L13.1 10.7L19.2 4H17L12.1 9.4L8 4H4Z"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinejoin="round"
-                    fill="none"
-                  />
-                </svg>
-              </a>
-
-              {/* Pinterest */}
-              <a
-                href="https://pinterest.com"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.socialBtn}
-                aria-label="Pinterest"
-              >
-                <svg viewBox="0 0 24 24" className={styles.iconSvg} aria-hidden="true">
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="9"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    fill="none"
-                  />
-                  <path
-                    d="M10.5 16.5L11.7 11.8C11.4 11.3 11.2 10.6 11.2 10C11.2 8.5 12.3 7.5 13.7 7.5C15.1 7.5 16 8.5 16 10.1C16 12 14.8 13.6 13.1 13.6C12.4 13.6 11.8 13.1 11.6 12.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </svg>
-              </a>
-
-              {/* Facebook */}
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.socialBtn}
-                aria-label="Facebook"
-              >
-                <svg viewBox="0 0 24 24" className={styles.iconSvg} aria-hidden="true">
-                  <path
-                    d="M14.5 7.5H13C12.2 7.5 12 7.9 12 8.7V10.5H14.4L14.1 13H12V19H9.5V13H7.5V10.5H9.5V8.5C9.5 6.3 10.8 5 12.9 5C13.7 5 14.5 5.1 14.5 5.1V7.5Z"
                     fill="currentColor"
+                    d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"
                   />
                 </svg>
               </a>
