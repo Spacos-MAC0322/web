@@ -84,6 +84,13 @@
   flex-shrink: 0;
 }
 
+/* "Já visitei" e Favoritar lado a lado, no canto do card. */
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
 .title {
   margin: 0;
   padding-right: 7px;

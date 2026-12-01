@@ -8,6 +8,7 @@ import { placePath } from '../services/places';
 import { categoryIcon } from './categoryIcons';
 import FavoriteButton from './FavoriteButton';
 import PlaceTag from './PlaceTag';
+import VisitedButton from './VisitedButton';
 import styles from './PlaceCard.module.css';
 
 function CardFooter({ category }) {
@@ -47,11 +48,14 @@ export default function PlaceCard({ place, tone = 'green', headingLevel = 3, com
               {place.name}
             </Link>
           </Heading>
-          <FavoriteButton
-            placeId={place.id}
-            placeName={place.name}
-            className={styles.favoriteButton}
-          />
+          <div className={styles.actions}>
+            <VisitedButton placeId={place.id} placeName={place.name} />
+            <FavoriteButton
+              placeId={place.id}
+              placeName={place.name}
+              className={styles.favoriteButton}
+            />
+          </div>
         </div>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         {!compact && <CardFooter category={place.category} />}

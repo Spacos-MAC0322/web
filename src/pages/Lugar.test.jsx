@@ -101,6 +101,15 @@ describe('página Lugar', () => {
     expect(favButton).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('exibe o botão "Já visitei" ao lado do favoritar', async () => {
+    renderAt();
+    const visitedButton = await screen.findByRole('button', {
+      name: `Marcar ${PLACE.name} como visitado`,
+    });
+    expect(visitedButton).toHaveTextContent('Já visitei');
+    expect(visitedButton).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('mostra horário, entrada, acessibilidade, endereço e contato no card', async () => {
     renderAt();
     const card = await screen.findByRole('region', { name: 'Planeje sua visita' });
