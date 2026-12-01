@@ -259,6 +259,53 @@ describe('editor de roteiro', () => {
     expect(screen.queryByRole('region', { name: 'Previsão do tempo em São Paulo' })).not.toBeInTheDocument();
   });
 
+  describe('mapa do roteiro (#89)', () => {
+    const LOCATIONS = {
+      museu: [-46.66, -23.58],
+      teatro: [-46.64, -23.55],
+    };
+
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(320);
+      fetchPlaceDetail.mockImplementation(async (id) => ({
+        id,
+        name: id === 'museu' ? 'Museu Afro Brasil' : id === 'teatro' ? 'Teatro Oficina' : 'Sem mapa',
+        location: LOCATIONS[id] ? { type: 'Point', coordinates: LOCATIONS[id] } : null,
+      }));
+    });
+
+    it('mostra as paradas numeradas e renumera ao reordenar a lista', async () => {
+      fetchItinerary.mockResolvedValue(SAVED);
+      renderAt('/rotas/abc');
+      const map = await screen.findByRole('region', { name: 'Mapa interativo das paradas' });
+      expect(within(map).getByTitle('Parada 1: Museu Afro Brasil')).toHaveTextContent('1');
+      expect(within(map).getByTitle('Parada 2: Teatro Oficina')).toHaveTextContent('2');
+      expect(screen.queryByText(/sem localização/)).not.toBeInTheDocument();
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Mover para cima a parada 2 (Teatro Oficina)' }),
+      );
+      expect(within(map).getByTitle('Parada 1: Teatro Oficina')).toBeInTheDocument();
+      expect(within(map).getByTitle('Parada 2: Museu Afro Brasil')).toBeInTheDocument();
+    });
+
+    it('avisa as paradas sem localização, que ficam fora do mapa', async () => {
+      fetchItinerary.mockResolvedValue({ ...SAVED, stops: [...SAVED.stops, stop('sem-mapa')] });
+      renderAt('/rotas/abc');
+      const map = await screen.findByRole('region', { name: 'Mapa interativo das paradas' });
+      expect(within(map).queryByTitle(/Parada 3/)).not.toBeInTheDocument();
+      expect(screen.getByText(/1 parada sem localização não aparece no mapa/)).toBeInTheDocument();
+    });
+
+    it('não mostra o mapa sem paradas com localização', async () => {
+      fetchItinerary.mockResolvedValue({ ...SAVED, stops: [stop('sem-mapa')] });
+      renderAt('/rotas/abc');
+      await screen.findByRole('listitem', { name: 'Parada 1: Sem mapa' });
+      expect(screen.queryByRole('region', { name: 'Mapa interativo das paradas' })).not.toBeInTheDocument();
+    });
+  });
+
   describe('alerta de conflito (#88)', () => {
     const CLOSED = 'O local estará fechado no horário planejado.';
 

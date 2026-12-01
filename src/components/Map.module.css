@@ -68,6 +68,44 @@
   background: var(--color-green);
 }
 
+/* Parada de roteiro (#89): círculo verde com o número da ordem de visita. */
+.stopMarker {
+  border-radius: 50%;
+}
+
+.stopNumber {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border: 3px solid var(--color-cream);
+  border-radius: 50%;
+  background: var(--color-green);
+  box-shadow: 0 2px 6px rgba(39, 40, 36, 0.45);
+  color: var(--color-cream);
+  font-family: var(--heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.stopMarker:focus-visible {
+  outline: 3px solid var(--color-mustard);
+  outline-offset: 2px;
+}
+
+.stopPopupLabel,
+.stopPopupTime {
+  margin: 0;
+  color: var(--color-graphite);
+  font-size: 13px;
+}
+
+.stopPopupName {
+  margin: 2px 0;
+  font-weight: 600;
+}
+
 /* Moldura do popup do Leaflet no padrão visual do projeto; o conteúdo é o MapPopupCard. */
 .popup :global(.leaflet-popup-content-wrapper),
 .popup :global(.leaflet-popup-tip) {
