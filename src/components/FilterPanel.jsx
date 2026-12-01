@@ -11,6 +11,7 @@ import useApiRequest, { RequestStatus } from '../hooks/useApiRequest';
 import { fetchFilterOptions } from '../services/places';
 import { PRICE_OPTIONS, ZONES, activeFilterCount } from '../services/searchFilters';
 import { groupIcon } from './groupIcons';
+import HideVisitedSwitch from './HideVisitedSwitch';
 import RequestError from './RequestError';
 import styles from './FilterPanel.module.css';
 
@@ -112,7 +113,8 @@ function PriceSelect({ value, onChange }) {
 
 // filters: ver services/searchFilters.js; onChange(updater) recebe a função que gera os
 // próximos filtros a partir dos atuais (como o setFilters de useSearchFilters).
-export default function FilterPanel({ filters, onChange }) {
+// canHideVisited: com login, mostra a chave "Ocultar locais já visitados" (#57).
+export default function FilterPanel({ filters, onChange, canHideVisited = false }) {
   const [open, setOpen] = useState(false);
   const groupsId = useId();
   const options = useApiRequest(loadOptions);
@@ -132,6 +134,14 @@ export default function FilterPanel({ filters, onChange }) {
         {count > 0 ? `Filtros (${count})` : 'Filtros'}
       </button>
       <div id={groupsId} className={`${styles.groups} ${open ? styles.open : ''}`}>
+        {canHideVisited && (
+          <Group title="Lugares inéditos">
+            <HideVisitedSwitch
+              checked={filters.hideVisited}
+              onChange={(hideVisited) => update(() => ({ hideVisited }))}
+            />
+          </Group>
+        )}
         <Group title="O que você quer ver?">
           <InterestGroups
             options={options}

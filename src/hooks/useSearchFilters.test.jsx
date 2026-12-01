@@ -17,6 +17,7 @@ describe('useSearchFilters', () => {
       regions: ['Sul'],
       free: true,
       maxPrice: null,
+      hideVisited: false,
     });
   });
 

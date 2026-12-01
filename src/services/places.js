@@ -69,8 +69,10 @@ function toCard(place) {
 
 // Seleção "Fora do óbvio" (#53): espaços com curadoria positiva, já ordenados pelo backend
 // alternando as zonas da cidade.
-export async function fetchDiscoverPlaces({ signal } = {}) {
-  const { data } = await api.get('/api/search/discover', { signal });
+// hideVisited (user story #5): com login, deixa de fora os espaços já visitados.
+export async function fetchDiscoverPlaces({ signal, hideVisited = false } = {}) {
+  const options = hideVisited ? { params: { hide_visited: true }, signal } : { signal };
+  const { data } = await api.get('/api/search/discover', options);
   return Array.isArray(data) ? data.map(toCard) : [];
 }
 
