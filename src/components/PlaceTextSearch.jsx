@@ -41,7 +41,7 @@ export default function PlaceTextSearch({ value, onChange }) {
   return (
     <SearchBar
       label="Buscar espaços por nome, bairro ou região"
-      placeholder="Busque por lugar, bairro ou região"
+      placeholder="Nome do espaço cultural (ex.: MASP, CCSP)"
       autoComplete="off"
       maxLength={MAX_QUERY_LENGTH}
       value={text}

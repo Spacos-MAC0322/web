@@ -69,8 +69,8 @@ function AddressForm({ search }) {
   const [query, setQuery] = useState('');
   return (
     <SearchBar
-      label="Endereço, bairro ou lugar de referência"
-      placeholder="Endereço, bairro ou lugar"
+      label="Endereço, bairro ou região de referência"
+      placeholder="Endereço, bairro ou região"
       autoComplete="street-address"
       maxLength={200}
       value={query}
